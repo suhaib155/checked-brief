@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Checked Brief</title>
-<meta name="description" content="A daily crypto market brief that checks every number before anyone reads it. Break a source and see what your readers would get.">
+<title>The Checked Brief: a daily crypto update that catches its own mistakes</title>
+<meta name="description" content="An automation that writes a short crypto update every day and checks the numbers first. Feed it a wrong price and watch it get caught.">
 <meta property="og:title" content="The Checked Brief">
-<meta property="og:description" content="A daily crypto market brief that checks every number before anyone reads it.">
+<meta property="og:description" content="An automation that writes a short crypto update every day and checks the numbers first.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#072a31">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -18,69 +18,84 @@
 </head>
 <body>
 <div class="note" id="note" role="status" hidden><div class="wrap" id="notesay"></div></div>
-<noscript><div class="note"><div class="wrap">This page needs JavaScript to read the brief.</div></div></noscript>
+<noscript><div class="note"><div class="wrap">This page needs JavaScript to show today's update.</div></div></noscript>
 <header class="hero">
   <div class="wrap top"><b>The Checked Brief</b><span id="day"></span></div>
   <div class="wrap heroin">
-    <div class="seal"><canvas id="seal1" aria-hidden="true"></canvas><div class="mid"><span class="num" id="passed">8<i>/8</i></span><small id="passedsay">sources to check</small></div></div>
     <div class="words">
-      <h1 id="headline" class="wait">Reading today's brief</h1>
-      <p class="say"><span id="checked"></span> Every number has a source, a time and a receipt. When a source fails, its ring in the seal breaks and the number is swapped, labelled or left out.</p>
-      <div class="row"><a class="btn" href="#break">Break a source</a><a class="btn ghost" href="#brief">Read the brief</a></div>
+      <h1>A daily crypto update that catches its own mistakes</h1>
+      <p class="say">This automation writes a short market update every day. It checks the numbers first, so a wrong price gets caught before your readers see it.</p>
+      <div class="row"><a class="btn" href="#break">Feed it a wrong price</a><a class="btn ghost" href="#post">Read today's update</a></div>
     </div>
+    <div class="seal"><canvas id="seal1" aria-hidden="true"></canvas><div class="mid"><span class="num" id="passed">8<i>/8</i></span><small id="passedsay">sources to check</small></div></div>
+    <p class="today" id="today" hidden><span id="checked"></span><b id="headline"></b></p>
   </div>
 </header>
 
+<section class="paper how"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>It reads</b><p>Every day it collects numbers from 8 public sources, like the Bitcoin price and US interest rates.</p></li>
+    <li><b>It checks</b><p>It looks for numbers that are old, missing or impossible, and compares prices with a second source.</p></li>
+    <li><b>It writes</b><p>You get a post ready for Telegram, X or email. You read it, then you decide to send it.</p></li>
+  </ol>
+  <p class="sub">Made for crypto newsletters, Telegram channels and projects that post market news and can't afford a wrong number.</p>
+</div></section>
+
 <main id="main" hidden>
 <section class="lab" id="break"><div class="wrap">
-  <h2>Go on, break it</h2>
-  <p class="sub" id="labsay">Pick a source and spoil it. The same checks run again on the latest real readings, and you see what your readers would have got.</p>
+  <h2>Try to fool it</h2>
+  <p class="sub" id="labsay">Tap the red button to send in a Bitcoin price that is ten times too high. This is a real test on the latest update, not an animation.</p>
   <div class="bench">
     <div>
-      <p class="step" id="s1">Which source?</p><div class="pick" id="srcs" role="group" aria-labelledby="s1"></div>
-      <p class="step" id="s2">What goes wrong?</p><div class="pick three" id="faults" role="group" aria-labelledby="s2"></div>
-      <div class="row"><button class="btn" id="go">Break it</button><button class="btn ghost" id="back" hidden>Put it back</button></div>
+      <div class="row first"><button class="btn" id="go">Send the mistake</button><button class="btn ghost" id="back" hidden>Start again</button></div>
+      <details class="more" id="more"><summary>Choose a different mistake</summary>
+        <p class="step" id="s1">Which number?</p><div class="pick" id="srcs" role="group" aria-labelledby="s1"></div>
+        <p class="step" id="s2">What goes wrong?</p><div class="pick three" id="faults" role="group" aria-labelledby="s2"></div>
+      </details>
     </div>
-    <div class="show" id="show"><div class="seal"><canvas id="seal2" aria-hidden="true"></canvas><div class="mid"><span class="num" id="score">8<i>/8</i></span><small id="scoresay">before you touch it</small></div></div></div>
+    <div class="show" id="show"><div class="seal"><canvas id="seal2" aria-hidden="true"></canvas><div class="mid"><span class="num" id="score">8<i>/8</i></span><small id="scoresay">sources are fine</small></div></div><p class="key">Each ring is one source. A broken red ring means that source was caught.</p></div>
     <div id="told" aria-live="polite"></div>
   </div>
 </div></section>
 
-<section class="paper" id="brief"><div class="wrap">
-  <h2>The numbers, and how unusual they are</h2>
-  <p class="sub">Each move is ranked against its own recent history, so a quiet day reads as quiet.</p>
-  <div class="grid" id="grid"></div>
-  <div class="filings" id="filings" hidden><h2>New US filings about crypto</h2><p class="sub">Read straight from the Federal Register, with a link to each document.</p><div id="files" style="margin-top:26px"></div><button class="rcpt" data-slip="register">Receipt for filings</button></div>
-</div></section>
-
-<section class="paper"><div class="wrap two">
-  <div><h2>Try to slip in a wrong number</h2><p class="sub">These drafts are ready to post, and you can edit them. Change a price, or add a word like "buy". The draft locks until every number matches the checked data again.</p></div>
+<section class="paper" id="post"><div class="wrap two">
+  <div><h2>Today's update, ready to post</h2><p class="sub">The automation wrote this from the checked numbers. Try changing a price, or add the word "buy". The post locks until you put it right.</p></div>
   <div>
-    <div class="tabs" id="tabs" role="group" aria-label="Draft for"></div>
-    <div class="edit"><pre id="under" aria-hidden="true"></pre><textarea id="draft" aria-label="Draft to edit" spellcheck="false"></textarea></div>
-    <div class="gate" id="gate"><p id="gatesay" aria-live="polite"></p><div><button class="btn dark" id="copy">Copy draft</button><button class="btn plain" id="undo" hidden>Undo edits</button></div></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Post for"></div>
+    <div class="edit"><pre id="under" aria-hidden="true"></pre><textarea id="draft" aria-label="Post to edit" spellcheck="false"></textarea></div>
+    <div class="gate" id="gate"><p id="gatesay" aria-live="polite"></p><div><button class="btn dark" id="copy">Copy post</button><button class="btn plain" id="undo" hidden>Undo edits</button></div></div>
   </div>
 </div></section>
 
-<section class="paper" id="chainbox" hidden><div class="wrap">
-  <h2>Nobody can quietly rewrite yesterday</h2>
-  <p class="sub">Each brief carries the fingerprint of the one before it. Change a single character in an old brief and the chain no longer matches. Anyone who kept an earlier fingerprint can prove it.</p>
-  <div class="row"><button class="btn dark" id="verify">Check every fingerprint</button><button class="btn plain" id="tamper">Tamper with one, then check</button></div>
-  <p class="verdict" id="verdict" aria-live="polite"></p>
-  <div class="chain" id="chain"></div>
+<section class="paper" id="brief"><div class="wrap">
+  <h2>The numbers behind it</h2>
+  <p class="sub">The red bars show how big each change is next to its own recent past. Tap Proof to see where a number came from.</p>
+  <div class="grid" id="grid"></div>
 </div></section>
 
-<section class="paper"><div class="wrap">
-  <h2>Data you're allowed to publish</h2>
-  <p class="sub">Many free crypto feeds are for personal use only, which matters once a newsletter earns money. This is what each source's own page says.</p>
-  <div class="rights" id="rights"></div>
-  <p class="sub" style="font-size:16px">Terms read on 23 December 2026. This is a summary, not legal advice.</p>
+<section class="paper" id="proof"><div class="wrap">
+  <h2>For people who want more proof</h2>
+  <div class="folds">
+  <details id="filings" hidden><summary>New US government filings about crypto</summary><p class="sub">Read straight from the Federal Register, with a link to each document.</p><div id="files"></div><button class="rcpt" data-slip="register">Proof for filings</button></details>
+  <details id="chainbox" hidden><summary>Old updates can't be changed in secret</summary>
+    <p class="sub">Each update carries a fingerprint of the one before it. If anyone edits an old update, even by one character, the fingerprints stop matching.</p>
+    <div class="row"><button class="btn dark" id="verify">Check every fingerprint</button><button class="btn plain" id="tamper">Edit one, then check</button></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="chain" id="chain"></div>
+  </details>
+  <details id="rightsbox"><summary>Free data you're allowed to use for business</summary>
+    <p class="sub">Many free crypto feeds are for personal use only, which matters once a newsletter earns money. This is what each source's own page says.</p>
+    <div class="rights" id="rights"></div>
+    <p class="sub" style="font-size:16px">Terms read on 23 December 2026. This is a summary, not legal advice.</p>
+  </details>
+  </div>
 </div></section>
 </main>
 
 <footer class="end"><div class="wrap">
   <h2>This is a working sample</h2>
-  <p>It runs every day at 12:00 UTC on free public data. Nothing here is posted, emailed or sent to anyone: a person reads each brief and decides. The coins, the hour, the language and the channel can be set for each client.</p>
+  <p>It runs every day at 12:00 UTC on free public data. It doesn't post or email anything by itself. The coins, the time, the language and the channel can be set for each client.</p>
   <p>Information only. It is not investment advice, and nothing on this page tells you what to do with your money.</p>
   <p>Built by <a href="https://github.com/suhaib155">suhaib155</a>.</p>
 </div></footer>

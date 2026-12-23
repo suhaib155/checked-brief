@@ -1,6 +1,6 @@
 // The brief of 22 December 2026 and its recorded test results. The page shows this
 // copy, with a clear label, only when the live data doesn't answer.
-const SWAP=[['Bitcoin, backup source','Bitcoin is at $48,201, up 0.2% since the last brief.'],['Ether, backup source','Ether is at $1,561, up 1.0% since the last brief.']];
+const SWAP=[['Bitcoin, from the second source','Bitcoin is at $48,201, up 0.2% since the last brief.'],['Ether, from the second source','Ether is at $1,561, up 1.0% since the last brief.']];
 const MOODHEAD='Crypto mood sits at 12 out of 100, lower than 58 of the last 90 days';
 // old and wrong: what the checks said. ms: time for no answer, old, wrong. does: what readers got. owner: start of the alert.
 const S=[
@@ -10,7 +10,7 @@ const S=[
  {k:'chain',n:'Network',full:"Ethereum's latest block",old:'3.0 hours old, limit 5 minutes',wrong:'A base fee of 1,000,000 gwei is outside 0 to 2,000',ms:[1001,3,2],does:[['Ethereum base fee, last good reading',"Ethereum's base fee is 0.31 gwei, so a plain transfer costs about $0.01 (last good reading, 22 Dec, 22:01 UTC)."]],owner:'Ethereum base fee: used the last good reading from 22 Dec, 22:01 UTC.'},
  {k:'cftc',n:'Futures',full:'CFTC Commitments of Traders',old:'46 days old, limit 12 days',wrong:'One side adds up to more than all open contracts',ms:[1013,3,2],does:[['Hedge funds in CME bitcoin futures, last good reading','Leveraged funds, mostly hedge funds, hold 2,942 more short than long contracts in CME bitcoin futures, 253 more than the report before (last good reading, 16 Dec, 21:00 UTC).']],owner:'Futures positions: used the last good reading from 16 Dec, 21:00 UTC.'},
  {k:'treasury',n:'US rates',full:'US Treasury par yield curve',old:'12 days old, limit 5 days',wrong:'A 10 year yield of 50.20% is outside the believable range',ms:[996,2,2],does:[['10 year US yield, last good reading','The 10 year US Treasury yield closed at 5.02% on 22 Dec, unchanged. The 2 year is at 4.85% (last good reading, 22 Dec, 21:00 UTC).']],owner:'10 year US yield: used the last good reading from 22 Dec, 21:00 UTC.'},
- {k:'register',n:'Filings',full:'Federal Register',old:'34 days old, limit 6 days',wrong:'Filings came back without titles or dates',ms:[1081,3,2],does:[['Filings, held','Left out until the source passes.']],owner:'Filings: left out of the brief.'},
+ {k:'register',n:'Filings',full:'Federal Register',old:'34 days old, limit 6 days',wrong:'Filings came back without titles or dates',ms:[1081,3,2],does:[['US filings, left out','No filings are shown until the source is right again.']],owner:'Filings: left out of the brief.'},
  {k:'mood',n:'Mood',full:'Alternative.me Fear and Greed Index',old:'6 days old, limit 30 hours',wrong:'A score of 512 is outside 0 to 100',ms:[1002,3,2],does:[['Fear and Greed Index, last good reading','The Fear and Greed Index from Alternative.me is at 12 out of 100 (Extreme Fear), 2 below the day before (last good reading, 22 Dec, 00:00 UTC).']],owner:'Fear and Greed Index: used the last good reading from 22 Dec, 00:00 UTC.'}];
 const DRAFTS={
 Telegram:`Daily market brief, 22 Dec

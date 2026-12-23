@@ -11,8 +11,16 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const day = s => { const d = new Date(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
 const when = s => `${day(s)}, ${new Date(s).toISOString().slice(11, 16)} UTC`;
 const IDS = ['oracle','dex','supply','chain','cftc','treasury','register','mood'];
-const FAULT = { down: 'No answer', old: 'Old data', wrong: 'Wrong number' };
-const TAG = { backup: 'Backup source', last: 'Last good reading', held: 'Held', flag: 'Sources disagree' };
+const NAME = { oracle: 'Bitcoin and Ether price', dex: 'Second price source', supply: 'USDT and USDC supply', chain: 'Ethereum fee', cftc: 'Futures bets', treasury: 'US interest rate', register: 'US filings', mood: 'Market mood' };
+const FAULT = { wrong: 'Wrong number', old: 'Old number', down: 'No answer' };
+// The mistake that was fed in, in plain words. The figures come from the test's own answer.
+function mistake(id, f, seen) {
+  if (f === 'down') return `${NAME[id]}: the source stops answering.`;
+  if (f === 'old') { const age = seen.match(/([\d.]+) (minutes|hours|days) old/); return `${NAME[id]}: ${age ? `a reading from ${age[1]} ${age[2]} ago` : 'an old reading'}, sent as if it were new.`; }
+  const n = seen.match(/\$[\d,]+/)?.[0], y = seen.match(/yield of ([\d.]+)/)?.[1];
+  return { oracle: `Bitcoin is at ${n ?? 'ten times its price'}.`, dex: 'The second price source reads 10% too low.', supply: 'USDT and USDC supply changed by 40% in one day.', chain: "Ethereum's fee is 1,000,000 gwei.", cftc: 'More futures bets on one side than there are contracts.', treasury: `The 10 year US interest rate is ${y ?? 50}%.`, register: 'New US filings with no titles and no dates.', mood: 'The market mood score is 512 out of 100.' }[id];
+}
+const TAG = { backup: 'From the second source', last: 'Last good reading', held: 'Left out', flag: 'Sources disagree' };
 
 let b, past = [], saved = null, src = 'oracle', fault = 'wrong';
 const one = seal($('seal1')), two = seal($('seal2'));
@@ -30,12 +38,12 @@ async function load() {
     if (!d.brief?.lines?.length) throw new Error('empty');
     b = d.brief; past = d.past ?? [];
     const hours = (Date.now() - Date.parse(b.run)) / 36e5;
-    if (hours > 26) say(`The newest brief is from ${when(b.run)}. Today's run is late, so check the date before you use a number.`);
+    if (hours > 26) say(`The newest update is from ${when(b.run)}. Today's run is late, so check the date before you use a number.`);
   } catch {
     saved = await import('./saved.js');
     b = saved.brief;
-    say(`The live data isn't answering right now. This is the saved brief from ${when(b.run)}, and the tests replay recorded results.`);
-    $('labsay').textContent = 'Pick a source and spoil it. You see what the working system did when it was broken the same way on 22 December 2026.';
+    say(`The live data isn't answering right now. This is the saved update from ${when(b.run)}, and the tests replay recorded results.`);
+    $('labsay').textContent = 'Tap the red button to send in a Bitcoin price that is ten times too high. You see what the working system did with the same mistake on 22 December 2026.';
   }
   render();
 }
@@ -44,8 +52,8 @@ function say(t) { $('notesay').textContent = t; $('note').hidden = false; }
 function render() {
   if (/^[0-9a-f]{64}$/.test(b.hash ?? '')) setHash(b.hash);
   $('day').textContent = `${day(b.run)} ${new Date(b.run).getUTCFullYear()}`;
-  $('headline').textContent = b.headline; $('headline').classList.remove('wait');
-  $('checked').textContent = `Checked ${when(b.run)}.`;
+  $('headline').textContent = b.headline; $('today').hidden = false;
+  $('checked').textContent = `Latest update, ${when(b.run)}`;
   $('passed').innerHTML = `${+b.passed}<i>/${+b.total}</i>`; $('passedsay').textContent = 'sources passed';
   $('main').hidden = false;
   one(IDS.map((id, i) => b.sources[id].pass ? -1 : i).filter(i => i >= 0), null);
@@ -76,7 +84,7 @@ function numbers() {
     const pts = b.spark?.[id];
     return `<article class="cell ${c}"><h3>${esc(l.label)}${id === 'mood' ? ', from Alternative.me' : ''}</h3>${TAG[l.status] ? `<span class="tag">${TAG[l.status]}</span>` : ''}
       <span class="num">${esc(l.big)}</span><p>${l.unit ? esc(l.unit) + '<br>' : ''}<b>${esc(move)}</b></p>${pts?.length > 1 ? spark(pts, c === 'big') : ''}${l.rank ? ticks(l.rank) : ''}<p>${esc(words)}</p>
-      <div class="foot"><p>${esc(from)}</p>${saved ? '' : `<button class="rcpt" data-slip="${esc(l.source)}">Receipt<span class="sr"> for ${esc(l.label)}</span></button>`}</div></article>`;
+      <div class="foot"><p>${esc(from)}</p>${saved ? '' : `<button class="rcpt" data-slip="${esc(l.source)}">Proof<span class="sr"> for ${esc(l.label)}</span></button>`}</div></article>`;
   }).join('');
 }
 
@@ -92,7 +100,7 @@ function filings() {
 
 /* ---------- Break it ---------- */
 function bench() {
-  $('srcs').innerHTML = IDS.map(id => `<button data-k="${id}">${esc(b.sources[id].short)}</button>`).join('');
+  $('srcs').innerHTML = IDS.map(id => `<button data-k="${id}">${NAME[id]}</button>`).join('');
   $('faults').innerHTML = Object.entries(FAULT).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
   $('srcs').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) { src = k; rest(); } };
   $('faults').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) { fault = k; rest(); } };
@@ -104,38 +112,39 @@ function rest() {
   turn++;
   for (const x of $('srcs').children) x.setAttribute('aria-pressed', x.dataset.k === src);
   for (const x of $('faults').children) x.setAttribute('aria-pressed', x.dataset.k === fault);
-  $('told').innerHTML = ''; $('back').hidden = true; $('go').disabled = false; $('go').textContent = 'Break it';
-  $('score').innerHTML = `${+b.passed}<i>/${+b.total}</i>`; $('scoresay').textContent = 'before you touch it';
-  two(IDS.map((id, i) => b.sources[id].pass ? -1 : i).filter(i => i >= 0), IDS.indexOf(src));
+  $('told').innerHTML = ''; $('back').hidden = true; $('go').disabled = false; $('go').textContent = 'Send the mistake';
+  $('score').innerHTML = `${+b.passed}<i>/${+b.total}</i>`; $('scoresay').textContent = +b.passed === +b.total ? 'sources are fine' : 'sources passed';
+  two(IDS.map((id, i) => b.sources[id].pass ? -1 : i).filter(i => i >= 0), null);
 }
 // Turn a live test answer into the few things the page shows.
 function sum(r) {
   const now = Object.fromEntries(b.lines.map(l => [l.id, l]));
   return {
     took: r.took, passed: r.passed, total: r.total, alerts: r.alerts, failed: IDS.filter(id => !r.sources[id].pass),
-    caught: IDS.flatMap(id => r.sources[id].checks.filter(c => c.ok === false).map(c => `${r.sources[id].short}: ${c.detail}`)),
+    caught: IDS.flatMap(id => r.sources[id].checks.filter(c => c.ok === false).map(c => `${NAME[id]}: ${c.detail}`)),
     changed: [...r.lines.filter(l => now[l.id]?.text !== l.text || now[l.id]?.status !== l.status).map(l => [`${l.label}, ${(TAG[l.status] ?? 'changed').toLowerCase()}`, l.status === 'flag' ? `${l.text} ${l.note}.` : l.text || `${l.note}.`]),
-      ...(r.filingState === 'held' && b.filingState !== 'held' ? [['Filings, held', 'Left out until the source passes.']] : [])],
+      ...(r.filingState === 'held' && b.filingState !== 'held' ? [['US filings, left out', 'No filings are shown until the source is right again.']] : [])],
     headline: r.headline !== b.headline ? r.headline : '', held: !r.lines.some(l => l.text),
   };
 }
 async function go() {
   const mine = ++turn, btn = $('go');
-  btn.disabled = true; btn.textContent = 'Running the checks';
+  btn.disabled = true; btn.textContent = 'Checking';
   let r, slow = '';
   try { r = saved ? saved.test(src, fault) : sum(await get(`${API}?route=test`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: src, fault }) }, 20000)); }
   catch { slow = "The test didn't run. Please try again."; }
   if (mine !== turn) return;
-  btn.disabled = false; btn.textContent = 'Break it';
+  btn.disabled = false; btn.textContent = 'Send the mistake';
   if (!r) { $('told').innerHTML = `<p class="step">${slow}</p>`; return; }
-  const block = (t, items, c = '') => `<div><dt>${esc(t)}</dt>${items.map(x => `<dd class="${c}">${esc(x)}</dd>`).join('')}</div>`;
+  const t = r.took < 100 ? 'in under a tenth of a second' : `in ${(r.took / 1000).toFixed(1)} seconds`;
+  const list = a => a.map(x => `<p>${esc(x)}</p>`).join('');
   two(r.failed.map(id => IDS.indexOf(id)), null);
-  $('back').hidden = false; $('score').innerHTML = `${+r.passed}<i>/${+r.total}</i>`; $('scoresay').textContent = 'after your fault';
-  $('told').innerHTML = `<div class="res"><h3>${r.held ? 'The brief is held' : 'The brief still goes out'}, ${r.took < 100 ? 'in under a tenth of a second' : `in ${(r.took / 1000).toFixed(1)} seconds`}</h3><dl>`
-    + block('What the checks caught', r.caught, 'bad')
-    + (r.changed.length ? r.changed.map(([t, x]) => block(t, [x])).join('') : block('What readers get', ['No change. The main price source still stands.']))
-    + (r.headline ? block('New headline', [r.headline]) : '') + block('What the owner is told', r.alerts) + '</dl></div>';
-  $('show').scrollIntoView({ block: matchMedia('(min-width:940px)').matches ? 'nearest' : 'start' });
+  $('back').hidden = false; $('score').innerHTML = `${+r.passed}<i>/${+r.total}</i>`; $('scoresay').textContent = 'sources are fine now';
+  $('told').innerHTML = `<h3>Caught ${t}</h3>
+    <div class="msg in"><h4>The mistake you sent</h4><p>${esc(mistake(src, fault, r.caught.join(' ')))}</p></div>
+    <div class="msg out"><h4>What your readers get</h4>${r.changed.length ? r.changed.map(([k, x]) => `<p>${esc(x)}<small>${esc(k)}</small></p>`).join('') : `<p>${esc(b.headline)}<small>No change, because the main price source is still right</small></p>`}</div>
+    <div class="why"><h4>Why it was caught</h4>${list(r.caught)}<h4>The note you'd get</h4>${list(r.alerts)}</div>`;
+  if (!matchMedia('(min-width:940px)').matches) $('told').scrollIntoView({ block: 'start' });
 }
 
 /* ---------- Drafts with a lock ---------- */
@@ -154,14 +163,14 @@ function drafts() {
     $('under').innerHTML = html + esc(t.slice(at)) + '\n';
     const stop = hits.length > 0;
     $('gate').classList.toggle('no', stop); $('copy').disabled = stop; $('undo').hidden = t === first[tab];
-    $('gatesay').textContent = stop ? `Locked. ${[...bad, ...words].slice(0, 2).join('. ')}.` : `${count} numbers in this draft, and all of them match the checked data.`;
+    $('gatesay').textContent = stop ? `Locked. ${[...bad, ...words].slice(0, 2).join('. ')}.` : `${count} numbers in this post, and all of them match the checked data.`;
   };
   const open = k => { tab = k; for (const x of $('tabs').children) x.setAttribute('aria-pressed', x.dataset.k === k); box.value = text[k]; box.scrollTop = 0; $('under').scrollTop = 0; check(); };
   $('tabs').innerHTML = Object.keys(first).map(k => `<button data-k="${k}">${NAMES[k]}</button>`).join('');
   $('tabs').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) open(k); };
   box.oninput = check; box.onscroll = () => { $('under').scrollTop = box.scrollTop; };
   $('undo').onclick = () => { text[tab] = first[tab]; open(tab); };
-  $('copy').onclick = async () => { const c = $('copy'); try { await navigator.clipboard.writeText(box.value); c.textContent = 'Copied'; } catch { c.textContent = 'Select the text to copy'; } setTimeout(() => { c.textContent = 'Copy draft'; }, 2500); };
+  $('copy').onclick = async () => { const c = $('copy'); try { await navigator.clipboard.writeText(box.value); c.textContent = 'Copied'; } catch { c.textContent = 'Select the text to copy'; } setTimeout(() => { c.textContent = 'Copy post'; }, 2500); };
   open('telegram');
 }
 
@@ -170,7 +179,7 @@ const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', 
 function chain() {
   if (past.length < 2 || !crypto.subtle) return;
   $('chainbox').hidden = false;
-  const draw = (st = {}) => { $('chain').innerHTML = past.map(p => `<div class="link${st[p.no] === false ? ' broken' : ''}"><b>${esc(p.headline)}</b><span class="st">${p.no in st ? (st[p.no] ? 'Matches' : 'Broken') : `${+p.passed} of ${+p.total}`}</span><span>Brief ${+p.no}, ${when(p.run_at)}${p.kind === 'daily' ? '' : ', extra run'}</span><code>${esc(p.hash.slice(0, 32))}</code></div>`).join(''); };
+  const draw = (st = {}) => { $('chain').innerHTML = past.map(p => `<div class="link${st[p.no] === false ? ' broken' : ''}"><b>${esc(p.headline)}</b><span class="st">${p.no in st ? (st[p.no] ? 'Matches' : 'Broken') : `${+p.passed} of ${+p.total}`}</span><span>Update ${+p.no}, ${when(p.run_at)}${p.kind === 'daily' ? '' : ', extra run'}</span><code>${esc(p.hash.slice(0, 32))}</code></div>`).join(''); };
   const check = async spoil => {
     const t0 = performance.now(), st = {}, seen = {}, victim = past[1].no;
     for (const p of [...past].reverse()) {
@@ -179,7 +188,7 @@ function chain() {
     }
     const n = Object.values(st).filter(x => !x).length;
     draw(st);
-    $('verdict').textContent = n ? `Caught. Changing one character in brief ${victim} breaks ${n === 1 ? 'its fingerprint' : `${n} links in the chain`}.` : `All ${past.length} fingerprints match, checked on your device in ${Math.max(1, Math.round(performance.now() - t0))} ms.`;
+    $('verdict').textContent = n ? `Caught. Changing one character in update ${victim} breaks ${n === 1 ? 'its fingerprint' : `${n} links in the chain`}.` : `All ${past.length} fingerprints match, checked on your device in ${Math.max(1, Math.round(performance.now() - t0))} ms.`;
   };
   $('verify').onclick = () => check(false); $('tamper').onclick = () => check(true);
   draw();
