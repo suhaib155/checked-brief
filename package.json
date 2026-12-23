@@ -1,0 +1,12 @@
+{
+  "name": "checked-brief",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A daily crypto market brief that checks every number before anyone reads it.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node test/server.js"
+  }
+}
