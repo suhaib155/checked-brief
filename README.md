@@ -1,6 +1,6 @@
 # The Checked Brief
 
-A daily crypto market brief that checks every number before anyone reads it. This is a working sample on real public data.
+A crypto market brief, written every 12 hours, that checks every number before anyone reads it. This is a working sample on real public data.
 
 Most price bots post whatever their feed returns. This one tests each source first. If a source is down, late or wrong, the brief still goes out: the number is swapped, labelled or left out, and the owner is told why.
 
@@ -21,7 +21,7 @@ Nothing is posted or sent. A person reads each brief and decides.
 | --- | --- |
 | `public` | The page. Plain HTML, CSS and JavaScript with no build step |
 | `supabase/functions/brief` | The data service. `engine.ts` holds the checks and the wording, `index.ts` reads the sources |
-| `supabase/schema.sql` | The tables and the daily timer |
+| `supabase/schema.sql` | The tables and the two timers |
 | `test` | 28 tests with made up readings, and a local server |
 
 ## Run it

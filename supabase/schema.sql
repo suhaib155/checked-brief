@@ -52,5 +52,8 @@ language sql security definer set search_path to '' as $$
 $$;
 revoke all on function brief.go(text) from public;
 
--- Every day at 12:00 UTC. To stop it: select cron.unschedule('market-brief-daily');
+-- Every 12 hours, at 00:00 and 12:00 UTC. Only the 12:00 run saves the day's price, so the
+-- ranking keeps comparing whole days. To stop them:
+-- select cron.unschedule('market-brief-daily'); select cron.unschedule('market-brief-midnight');
 select cron.schedule('market-brief-daily', '0 12 * * *', $$select brief.go('daily')$$);
+select cron.schedule('market-brief-midnight', '0 0 * * *', $$select brief.go('extra')$$);

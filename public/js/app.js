@@ -38,7 +38,7 @@ async function load() {
     if (!d.brief?.lines?.length) throw new Error('empty');
     b = d.brief; past = d.past ?? [];
     const hours = (Date.now() - Date.parse(b.run)) / 36e5;
-    if (hours > 26) say(`The newest update is from ${when(b.run)}. Today's run is late, so check the date before you use a number.`);
+    if (hours > 14) say(`The newest update is from ${when(b.run)}. The next run is late, so check the date before you use a number.`);
   } catch {
     saved = await import('./saved.js');
     b = saved.brief;
@@ -151,7 +151,7 @@ async function go() {
 const ADVICE = /\b(buy|sell|bullish|bearish|should|guaranteed?|recommend(ed)?|profits?|price target|to the moon)\b/gi;
 function drafts() {
   const NAMES = { telegram: 'Telegram', x: 'X', email: 'Email' }, titles = b.filings.map(f => short(f.title));
-  const first = Object.fromEntries(Object.keys(NAMES).filter(k => b.drafts[k]).map(k => [k, b.filings.reduce((s, f) => s.replaceAll(f.title, short(f.title)), b.drafts[k])]));
+  const first = Object.fromEntries(Object.keys(NAMES).filter(k => b.drafts[k]).map(k => [k, b.filings.reduce((s, f) => s.replaceAll(f.title, short(f.title)), b.drafts[k]).replace('Daily market brief', 'Market brief')]));
   const text = { ...first }, good = new Set(b.guard.numbers), box = $('draft'); let tab = 'telegram';
   const check = () => {
     const t = text[tab] = box.value, hits = [], bad = [], words = []; let count = 0;
@@ -179,7 +179,7 @@ const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', 
 function chain() {
   if (past.length < 2 || !crypto.subtle) return;
   $('chainbox').hidden = false;
-  const draw = (st = {}) => { $('chain').innerHTML = past.map(p => `<div class="link${st[p.no] === false ? ' broken' : ''}"><b>${esc(p.headline)}</b><span class="st">${p.no in st ? (st[p.no] ? 'Matches' : 'Broken') : `${+p.passed} of ${+p.total}`}</span><span>Update ${+p.no}, ${when(p.run_at)}${p.kind === 'daily' ? '' : ', extra run'}</span><code>${esc(p.hash.slice(0, 32))}</code></div>`).join(''); };
+  const draw = (st = {}) => { $('chain').innerHTML = past.map(p => `<div class="link${st[p.no] === false ? ' broken' : ''}"><b>${esc(p.headline)}</b><span class="st">${p.no in st ? (st[p.no] ? 'Matches' : 'Broken') : `${+p.passed} of ${+p.total}`}</span><span>Update ${+p.no}, ${when(p.run_at)}</span><code>${esc(p.hash.slice(0, 32))}</code></div>`).join(''); };
   const check = async spoil => {
     const t0 = performance.now(), st = {}, seen = {}, victim = past[1].no;
     for (const p of [...past].reverse()) {
